@@ -6,16 +6,16 @@ const $=id=>document.getElementById(id),THREE=window.THREE;
 if(!THREE){$("status").textContent="3D engine failed to load. Refresh to try again.";return}
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});
 renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.7));renderer.setSize(innerWidth,innerHeight);
-renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.NoToneMapping;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.domElement.id="game";renderer.domElement.style.cssText="position:fixed;inset:0;width:100%;height:100%;touch-action:none;z-index:0";
 document.body.insertBefore(renderer.domElement,document.body.firstChild);
-const scene=new THREE.Scene();scene.background=new THREE.Color("#0b1d2b");scene.fog=new THREE.Fog("#0b1d2b",1500,3600);
+const scene=new THREE.Scene();scene.background=new THREE.Color("#14232d");scene.fog=new THREE.Fog("#0b1d2b",1500,3600);
 const camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.1,5000);
 scene.add(new THREE.HemisphereLight(0xc8f1ff,0x29333b,1.0));
 const sun=new THREE.DirectionalLight(0xffedcf,1.35);sun.position.set(-650,1100,450);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-1450;sun.shadow.camera.right=1450;sun.shadow.camera.top=1450;sun.shadow.camera.bottom=-1450;scene.add(sun);
 const mat=(c,r=.85)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(WORLD,WORLD),mat("#263c46"));ground.rotation.x=-Math.PI/2;ground.position.set(WORLD/2,-3,WORLD/2);ground.receiveShadow=true;scene.add(ground);
-const grid=new THREE.GridHelper(WORLD,48,"#49717a","#355b65");grid.position.set(WORLD/2,-1,WORLD/2);scene.add(grid);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(WORLD,WORLD),new THREE.MeshBasicMaterial({color:"#263c46"}));ground.rotation.x=-Math.PI/2;ground.position.set(WORLD/2,0,WORLD/2);ground.receiveShadow=true;scene.add(ground);
+const grid=new THREE.GridHelper(WORLD,48,"#49717a","#355b65");grid.position.set(WORLD/2,.08,WORLD/2);scene.add(grid);
 const border=new THREE.Mesh(new THREE.CylinderGeometry(WORLD*.5,WORLD*.5,3,96,1,true),new THREE.MeshBasicMaterial({color:"#65d9e9",wireframe:true,transparent:true,opacity:.12}));border.position.set(WORLD/2,4,WORLD/2);scene.add(border);
 const safeRing=new THREE.Mesh(new THREE.TorusGeometry(1,5,8,128),new THREE.MeshBasicMaterial({color:"#72f0ff"}));safeRing.rotation.x=Math.PI/2;safeRing.position.set(WORLD/2,4,WORLD/2);scene.add(safeRing);
 const danger=new THREE.Mesh(new THREE.RingGeometry(1,1.04,128),new THREE.MeshBasicMaterial({color:"#ff5366",transparent:true,opacity:.13,side:THREE.DoubleSide,depthWrite:false}));danger.rotation.x=-Math.PI/2;danger.position.set(WORLD/2,1,WORLD/2);scene.add(danger);
@@ -29,7 +29,7 @@ for(let i=0;i<165;i++){let x=100+rnd()*2200,z=100+rnd()*2200;if(Math.hypot(x-120
 for(let i=0;i<240;i++){let x=50+rnd()*2300,z=50+rnd()*2300;if(Math.hypot(x-1200,z-1200)<110)continue;let type=Math.floor(rnd()*4),r=type===0?5+rnd()*5:7+rnd()*5;let geo=type===0?new THREE.BoxGeometry(r*1.5,r,r*1.3):type===1?new THREE.ConeGeometry(r, r*2,5):type===2?new THREE.CylinderGeometry(r*.6,r,r*1.6,7):new THREE.DodecahedronGeometry(r,0);let color=["#f5b95f","#65bf89","#6da9d2","#d58b70"][type];let obj=new THREE.Mesh(geo,mat(color));obj.position.set(x,r,z);obj.castShadow=true;scene.add(obj);foods.push({mesh:obj,x,z,r:r*1.2,value:1,alive:true})}
 }
 const holeGeo=new THREE.CylinderGeometry(1,1,1,48),rimGeo=new THREE.TorusGeometry(1,.09,8,48);
-function makePlayer(id,name,x,z,r,color,bot){let group=new THREE.Group();let disc=new THREE.Mesh(holeGeo,new THREE.MeshStandardMaterial({color:"#03070b",roughness:.3,metalness:.25}));disc.position.y=.07;disc.scale.set(r,.12,r);group.add(disc);let rim=new THREE.Mesh(rimGeo,mat(color,.3));rim.rotation.x=Math.PI/2;rim.position.y=.16;rim.scale.set(r,r,1);group.add(rim);let glow=new THREE.PointLight(color,1.5,Math.max(35,r*5));glow.position.y=7;group.add(glow);scene.add(group);let p={id,name,x,z,r,color,bot,alive:true,group,score:0,angle:Math.random()*6.28};syncPlayerMesh(p);return p}
+function makePlayer(id,name,x,z,r,color,bot){let group=new THREE.Group();let disc=new THREE.Mesh(holeGeo,new THREE.MeshStandardMaterial({color:"#03070b",roughness:.3,metalness:.25}));disc.position.y=.24;disc.scale.set(r,.35,r);group.add(disc);let rim=new THREE.Mesh(rimGeo,mat(color,.3));rim.rotation.x=Math.PI/2;rim.position.y=.44;rim.scale.set(r,r,1);group.add(rim);let glow=new THREE.PointLight(color,1.5,Math.max(35,r*5));glow.position.y=4;group.add(glow);scene.add(group);let p={id,name,x,z,r,color,bot,alive:true,group,score:0,angle:Math.random()*6.28};syncPlayerMesh(p);return p}
 function syncPlayerMesh(p){p.group.position.set(p.x,0,p.z);let s=Math.max(.7,p.r);p.group.scale.set(1,1,1);p.group.children[0].scale.set(s,.12,s);p.group.children[1].scale.set(s,s,1);p.group.children[2].distance=Math.max(35,s*5)}
 function removePlayer(p){if(!p)return;scene.remove(p.group);p.group.traverse(o=>{if(o.geometry)o.geometry.dispose()})}
 function safeRadius(){return 1170*(1-.78*Math.min(1,(performance.now()-started)/ROUND_MS))}
